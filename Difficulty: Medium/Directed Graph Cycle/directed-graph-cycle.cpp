@@ -1,42 +1,39 @@
 class Solution {
-  public:
-    
-    bool dfs(int node, vector<int> adj[], vector<int> &visited, vector<int> &pathVisited) {
-        visited[node] = 1;
-        pathVisited[node] = 1;
-        
-        for(auto it : adj[node]) {
-            if(!visited[it]) {
-                if(dfs(it, adj, visited, pathVisited))
+private:
+    bool dfsCheck(int node, const vector<vector<int>>& adj,
+                  vector<bool>& visited, vector<bool>& recStack) {
+        visited[node] = true;
+        recStack[node] = true;
+
+        for (int neighbor : adj[node]) {
+            if (!visited[neighbor]) {
+                if (dfsCheck(neighbor, adj, visited, recStack)) {
                     return true;
-            }
-            else if(pathVisited[it]) {
-                return true; // cycle detected
+                }
+            } else if (recStack[neighbor]) {
+                // Edge to a vertex on the active recursion stack -> cycle exists
+                return true;
             }
         }
-        
-        pathVisited[node] = 0; // backtrack
+
+        // Remove node from the active path when backtracking
+        recStack[node] = false;
         return false;
     }
-    
-    bool isCyclic(int V, vector<vector<int>> &edges) {
-        
-        vector<int> adj[V];
-        
-        // Build adjacency list
-        for(auto edge : edges) {
-            adj[edge[0]].push_back(edge[1]);
-        }
-        
-        vector<int> visited(V, 0), pathVisited(V, 0);
-        
-        for(int i = 0; i < V; i++) {
-            if(!visited[i]) {
-                if(dfs(i, adj, visited, pathVisited))
+
+public:
+    bool isCyclic(vector<vector<int>>& adj) {
+        int V = static_cast<int>(adj.size());
+        vector<bool> visited(V, false);
+        vector<bool> recStack(V, false);
+
+        for (int i = 0; i < V; ++i) {
+            if (!visited[i]) {
+                if (dfsCheck(i, adj, visited, recStack)) {
                     return true;
+                }
             }
         }
-        
         return false;
     }
 };
